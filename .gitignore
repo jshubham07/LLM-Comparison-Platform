@@ -5,5 +5,4 @@ target/
 .DS_Store
 README
 /README.md
-/src/main/resources/application.yml
 *.log
