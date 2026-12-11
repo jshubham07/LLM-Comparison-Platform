@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: model-arena
+  config:
+    import: optional:file:.env[.properties]
+  codec:
+    max-in-memory-size: 2MB
+  webflux:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${APP_PORT:8088}
+  shutdown: graceful
+  netty:
+    connection-timeout: 10s
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+  info:
+    env:
+      enabled: false
+
+model-arena:
+  request-timeout: ${MODEL_REQUEST_TIMEOUT:3m}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
+  groq:
+    enabled: ${GROQ_ENABLED:false}
+    api-key: ${GROQ_API_KEY:}
+    base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
+    model-one: ${GROQ_MODEL_ONE:openai/gpt-oss-120b}
+    model-two: ${GROQ_MODEL_TWO:qwen/qwen3.8-27b}
+  ollama:
+    enabled: ${OLLAMA_ENABLED:true}
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    model: ${OLLAMA_MODEL:deepseek-r1:1.5b}
+
+logging:
+  level:
+    root: INFO
+    com.modelarena: INFO

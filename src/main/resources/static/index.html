@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191D1C">
+  <meta name="description" content="Compare four AI models with one prompt, live streaming, and real response timings.">
+  <title>MODEL ARENA — One Prompt. Four Models.</title>
+  <link rel="icon" href="/assets/icons/arena-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div class="app-shell" id="home">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="MODEL ARENA home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-name">MODEL <b>ARENA</b></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#home">Dashboard</a>
+        <button class="nav-link" id="new-comparison-link" type="button">New comparison</button>
+        <a class="nav-link" href="#model-status">Model status</a>
+        <a class="nav-link" href="#about">About</a>
+      </nav>
+      <div class="header-tools">
+        <div class="connection-pill" title="Provider configuration is shown below. Live health is checked on each run.">
+          <span class="connection-dot"></span><span id="connection-label">Checking models</span>
+        </div>
+        <span class="theme-label"><span class="theme-dot"></span> Arena theme</span>
+        <button class="icon-button settings-button" id="settings-button" type="button" aria-label="Settings" aria-expanded="false" title="Configuration help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+        </button>
+      </div>
+      <div class="settings-popover" id="settings-popover" hidden>
+        <strong>Provider setup</strong>
+        <p>API keys and model IDs stay on the server. Edit the root <code>.env</code> file, then restart MODEL ARENA.</p>
+        <p class="settings-note">Groq requests need <code>GROQ_ENABLED=true</code>. Review account billing before enabling.</p>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> MULTI-MODEL WORKBENCH</div>
+          <h1 id="hero-title">Think beyond <em>one AI.</em></h1>
+          <p>Compare four powerful models with a single prompt and discover which one performs best.</p>
+          <div class="hero-meta"><span>4 models</span><i></i><span>Parallel execution</span><i></i><span>Live comparison</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="arena-orbit orbit-one"></div><div class="arena-orbit orbit-two"></div>
+          <div class="orbit-center"><span class="center-core"></span><span class="center-ring"></span></div>
+          <span class="orbit-node node-one">G</span><span class="orbit-node node-two">O</span>
+          <span class="orbit-node node-three">Q</span><span class="orbit-node node-four">D</span>
+          <span class="orbit-caption">ONE INPUT <b>→</b> FOUR PERSPECTIVES</span>
+        </div>
+      </section>
+
+      <section class="composer-section" id="new-comparison" aria-labelledby="composer-title">
+        <div class="section-heading composer-heading">
+          <div><span class="section-kicker">THE PROMPT</span><h2 id="composer-title">Start a comparison</h2></div>
+          <span class="shortcut-hint"><kbd>Ctrl</kbd> <span>+</span> <kbd>Enter</kbd> to run</span>
+        </div>
+        <div class="composer-card">
+          <label class="sr-only" for="prompt-input">Your question or task</label>
+          <textarea id="prompt-input" maxlength="12000" placeholder="Ask anything. Write code, solve problems, explain concepts, or generate ideas..." spellcheck="true"></textarea>
+          <div class="composer-footer">
+            <div class="composer-footnote"><span class="secure-icon" aria-hidden="true">▣</span><span>One prompt, sent unchanged to each enabled model.</span><span class="character-count" id="character-count">0 / 12,000</span></div>
+            <div class="composer-actions">
+              <button class="button button-quiet" id="clear-prompt-button" type="button">Clear</button>
+              <button class="button button-secondary cancel-button" id="cancel-button" type="button" hidden>Cancel run</button>
+              <button class="button button-primary" id="run-button" type="button" disabled>
+                <span class="run-button-label">Run all models</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="examples-row"><span class="examples-label">TRY A PROMPT</span>
+          <button class="example-chip" type="button">Explain microservices architecture with a Spring Boot example.</button>
+          <button class="example-chip" type="button">Write an optimized Java program to find duplicate elements.</button>
+          <button class="example-chip" type="button">Compare REST APIs and GraphQL.</button>
+          <button class="example-chip" type="button">Design a scalable URL shortener system.</button>
+        </div>
+      </section>
+
+      <section class="model-status-section" id="model-status" aria-labelledby="status-title">
+        <div class="section-heading status-heading">
+          <div><span class="section-kicker">CONNECTIONS</span><h2 id="status-title">Model status</h2></div>
+          <span class="section-aside" id="status-aside">Configuration at a glance</span>
+        </div>
+        <div class="status-grid" id="status-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="responses-section" id="responses" aria-labelledby="responses-title">
+        <div class="section-heading responses-heading">
+          <div><span class="section-kicker">THE ARENA</span><h2 id="responses-title">Model responses <span class="live-count" id="live-count" hidden>LIVE</span></h2></div>
+          <div class="response-toolbar"><span id="run-caption">Your results will appear here</span><button class="text-button" id="clear-results-button" type="button" disabled>Clear results</button></div>
+        </div>
+        <div class="response-empty" id="response-empty">
+          <div class="empty-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <strong>Four perspectives, one prompt.</strong><p>Send a prompt to see each model respond in its own lane.</p>
+        </div>
+        <div class="response-grid" id="response-grid"></div>
+      </section>
+
+      <section class="comparison-section" id="comparison" aria-labelledby="comparison-title" hidden>
+        <div class="section-heading comparison-heading">
+          <div><span class="section-kicker">MEASURED PERFORMANCE</span><h2 id="comparison-title">The comparison</h2></div>
+          <div class="response-toolbar"><span>Durations measured from common dispatch</span></div>
+        </div>
+        <div class="metric-grid" id="metric-grid"></div>
+        <div class="ranking-grid">
+          <article class="ranking-panel">
+            <div class="ranking-title"><span class="rank-icon first-icon">01</span><div><h3>First visible response</h3><p>Ordered by first non-empty text received</p></div></div>
+            <ol class="ranking-list" id="first-ranking"></ol>
+          </article>
+          <article class="ranking-panel">
+            <div class="ranking-title"><span class="rank-icon finish-icon">02</span><div><h3>Completion order</h3><p>Ordered by successful completion timestamp</p></div></div>
+            <ol class="ranking-list" id="completion-ranking"></ol>
+          </article>
+        </div>
+        <div class="final-actions">
+          <div><strong>Comparison complete</strong><span>Timings reflect this run only.</span></div>
+          <div class="final-action-buttons">
+            <button class="button button-quiet" id="copy-all-button" type="button">Copy all responses</button>
+            <button class="button button-secondary" id="compare-again-button" type="button">Compare again</button>
+            <button class="button button-primary" id="new-prompt-button" type="button">New prompt</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer" id="about">
+        <div class="footer-brand"><span class="brand-mark small" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>MODEL <b>ARENA</b></span></div>
+        <p>One Prompt. Four Models. Infinite Perspectives.</p>
+        <span class="footer-note">A local-first comparison workbench · Provider usage may incur charges</span>
+      </footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
